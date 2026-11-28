@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, Filter, Search } from 'lucide-react';
+import { ChevronDown, Filter, Search, X } from 'lucide-react';
 import type { BackendTransaction, CategoryItem } from '../types';
 import { normalizeElement } from '../types';
 import { getCategoryBadge } from '../data/mockData';
@@ -50,8 +50,18 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
             placeholder="Search transactions by narration, counterparty, amount..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-10 pr-9 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 transition-colors"
+              title="Clear search"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {/* Category Filter Dropdown */}
@@ -79,15 +89,15 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
       {/* Transactions Table */}
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
-        <table className="w-full border-collapse text-left text-xs">
+        <table className="w-full table-fixed border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <th className="px-4 py-3">Date</th>
-              <th className="px-4 py-3">Description / Counterparty</th>
-              <th className="px-4 py-3 text-right">Amount</th>
-              <th className="px-4 py-3">Accounting Category</th>
-              <th className="px-4 py-3">Source</th>
-              <th className="px-4 py-3 text-right">Balance</th>
+              <th className="w-24 px-3.5 py-3">Date</th>
+              <th className="px-3.5 py-3">Description / Counterparty</th>
+              <th className="w-28 px-3.5 py-3 text-right">Amount</th>
+              <th className="w-40 px-3.5 py-3">Accounting Category</th>
+              <th className="w-20 px-3.5 py-3 text-center">Source</th>
+              <th className="w-28 px-3.5 py-3 text-right">Balance</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -115,37 +125,37 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
                 return (
                   <tr key={t.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-4 py-3 font-mono text-slate-600 whitespace-nowrap">
+                    <td className="w-24 px-3.5 py-3 font-mono text-slate-600 whitespace-nowrap">
                       {t.date}
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900 leading-snug">
+                    <td className="px-3.5 py-3 min-w-0">
+                      <p className="font-semibold text-slate-900 leading-snug break-words [overflow-wrap:anywhere]">
                         {t.description_raw}
                       </p>
                       {t.reason && (
-                        <p className="mt-0.5 text-[10px] text-slate-400 truncate max-w-md">
+                        <p className="mt-0.5 text-[10px] text-slate-400 truncate" title={t.reason}>
                           {t.reason}
                         </p>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <td className="w-28 px-3.5 py-3 text-right whitespace-nowrap">
                       <span
                         className={`font-mono font-bold tabular-nums ${
                           t.direction === 'credit' ? 'text-emerald-700' : 'text-rose-700'
                         }`}
                       >
-                        {t.direction === 'credit' ? '+' : '-'}
-                        {formatCurrency(t.amount)}
+                          {t.direction === 'credit' ? '+' : '-'}
+                          {formatCurrency(t.amount)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="relative inline-block">
+                    <td className="w-40 px-3.5 py-3 whitespace-nowrap">
+                      <div className="relative inline-block w-full max-w-[150px]">
                         <select
                           value={displayElem}
                           onChange={(e) =>
                             onReclassify(t.id, e.target.value)
                           }
-                          className={`appearance-none cursor-pointer rounded-full px-2.5 py-0.5 pr-6 text-xs font-semibold border ${badge.badge} focus:outline-none focus:ring-1 focus:ring-slate-400`}
+                          className={`w-full appearance-none cursor-pointer rounded-full px-2.5 py-0.5 pr-6 text-xs font-semibold border ${badge.badge} focus:outline-none focus:ring-1 focus:ring-slate-400 truncate`}
                         >
                           {categories.map((opt) => (
                             <option key={opt.id} value={opt.name}>
@@ -157,14 +167,14 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                         <ChevronDown className="pointer-events-none absolute right-2 top-1.5 h-3 w-3 opacity-60 text-current" />
                       </div>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="w-20 px-3.5 py-3 text-center whitespace-nowrap">
                       <span
-                        className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold border ${sourceStyle}`}
+                        className={`inline-block rounded-md px-2 py-0.5 font-mono text-[10px] font-bold border ${sourceStyle}`}
                       >
                         {sourceLabel}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-slate-600 tabular-nums whitespace-nowrap">
+                    <td className="w-28 px-3.5 py-3 text-right font-mono text-slate-600 tabular-nums whitespace-nowrap">
                       {formatCurrency(t.balance)}
                     </td>
                   </tr>

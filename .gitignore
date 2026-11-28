@@ -10,17 +10,9 @@ dist/
 .expo/
 
 mvp.md
-LedgerBridge_MVP_v2_Eval_Edition.pdf
-LedgerBridge_MVP_v2_Eval_Edition.pdf.txt
-LedgerBridge MVP Architecture Guide.pdf
-LedgerBridge MVP Architecture Guide.pdf.txt
 guide.md
 *.db
 *.sqlite3
 
 eval/reports/
 .DS_Store
-agents
-hooks
-skills
-PRODUCT.md
