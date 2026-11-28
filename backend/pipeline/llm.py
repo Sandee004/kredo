@@ -160,50 +160,8 @@ async def classify_batch_with_ollama(
             data = response.json()
             content = data.get("message", {}).get("content", "")
             parsed = json.loads(content)
-            results_list = parsed.get("results", [])
-
-            # Map predictions back by string index ID ("0", "1", ...)
-            pred_map = {str(item.get("id")): item for item in results_list if isinstance(item, dict)}
-
-            for idx, t in enumerate(batch):
-                idx_str = str(idx)
-                if idx_str in pred_map:
-                    item = pred_map[idx_str]
-                    elem = item.get("element")
-                    reason = item.get("reason", "Classified by local LLM")
-
-                    # P2.3: Validate allowed element set
-                    if not isinstance(elem, str) or elem not in ALLOWED_ELEMENTS:
-                        elem = "needs_review"
-                        reason = "Model returned unknown category"
-
-                    # P2.3: Validate, clamp confidence to 0-1, handle non-numeric values
-                    raw_conf = item.get("confidence", 0.0)
-                    try:
-                        conf = float(raw_conf)
-                    except (ValueError, TypeError):
-                        conf = 0.0
-                        elem = "needs_review"
-                        reason = "Model returned non-numeric confidence"
-
-                    conf = max(0.0, min(1.0, conf))
-
-                    # Enforce strict 80% (0.80) certainty threshold for automated financial accounting
-                    if conf < 0.80 and elem != "needs_review":
-                        elem = "needs_review"
-                        reason = f"Confidence ({int(conf * 100)}%) below 80% audit threshold — human confirmation required"
-
-                    t["element"] = elem
-                    t["tier"] = "llm"
-                    t["confidence"] = conf
-                    t["reason"] = reason if reason and not reason.startswith("Classified") else "Categorized based on counterparty and narrative patterns"
-                else:
-                    t["element"] = "needs_review"
-                    t["tier"] = "llm"
-                    t["confidence"] = 0.0
-                    t["reason"] = "Model omitted row in structured response"
-
-            return batch
+            results_list = parsed.get("results", []) if isinstance(parsed, dict) else []
+            return _apply_model_predictions(batch, results_list, "local LLM")
 
     except httpx.ConnectError:
         # Re-raise so classify_unmatched_transactions can trip the circuit breaker and avoid 100+ failed connection loops
@@ -214,6 +172,183 @@ async def classify_batch_with_ollama(
     except Exception as e:
         logger.warning(f"Processing error: {e}")
         return _fallback_all(batch, "Unresolved counterparty requiring manual review")
+
+
+def _apply_model_predictions(
+    batch: List[Dict[str, Any]],
+    results_list: List[Dict[str, Any]],
+    source_label: str = "LLM"
+) -> List[Dict[str, Any]]:
+    """Uniformly maps and validates structured predictions across Ollama, Gemini, and OpenAI."""
+    pred_map = {str(item.get("id")): item for item in results_list if isinstance(item, dict)}
+
+    for idx, t in enumerate(batch):
+        idx_str = str(idx)
+        if idx_str in pred_map:
+            item = pred_map[idx_str]
+            elem = item.get("element")
+            reason = item.get("reason", f"Classified by {source_label}")
+
+            # Validate allowed element set
+            if not isinstance(elem, str) or elem not in ALLOWED_ELEMENTS:
+                elem = "needs_review"
+                reason = "Model returned unknown category"
+
+            # Validate, clamp confidence to 0-1, handle non-numeric values
+            raw_conf = item.get("confidence", 0.0)
+            try:
+                conf = float(raw_conf)
+            except (ValueError, TypeError):
+                conf = 0.0
+                elem = "needs_review"
+                reason = "Model returned non-numeric confidence"
+
+            conf = max(0.0, min(1.0, conf))
+
+            # Enforce strict 80% (0.80) certainty threshold for automated financial accounting
+            if conf < 0.80 and elem != "needs_review":
+                elem = "needs_review"
+                reason = f"Confidence ({int(conf * 100)}%) below 80% audit threshold — human confirmation required"
+
+            t["element"] = elem
+            t["tier"] = "llm"
+            t["confidence"] = conf
+            t["reason"] = reason if reason and not reason.startswith("Classified") else f"Categorized via {source_label}"
+        else:
+            t["element"] = "needs_review"
+            t["tier"] = "llm"
+            t["confidence"] = 0.0
+            t["reason"] = "Model omitted row in structured response"
+
+    return batch
+
+
+async def classify_batch_with_gemini(
+    batch: List[Dict[str, Any]],
+    few_shot_text: str = "",
+) -> List[Dict[str, Any]]:
+    """Calls Google Gemini API for high-speed cloud classification."""
+    api_key = config.GEMINI_API_KEY
+    model = config.GEMINI_MODEL
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+
+    txns_payload = [
+        {
+            "id": str(idx),
+            "direction": t.get("direction", "debit"),
+            "amount": t.get("amount", 0.0),
+            "description": t.get("description_raw") or t.get("description_norm", "")
+        }
+        for idx, t in enumerate(batch)
+    ]
+
+    prompt_content = (
+        few_shot_text +
+        f"Classify each of the following transactions into {', '.join(ALLOWED_ELEMENTS)}.\n"
+        "Return strictly a JSON object with a 'results' key containing an array of objects conforming to the schema:\n"
+        "Each object must have: id (string), element (string), confidence (number 0.0 to 1.0), reason (string).\n"
+        "Transactions:\n" + json.dumps(txns_payload, indent=2)
+    )
+
+    gemini_payload = {
+        "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "contents": [{"parts": [{"text": prompt_content}]}],
+        "generationConfig": {
+            "response_mime_type": "application/json",
+            "temperature": 0.0
+        }
+    }
+
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        response = await client.post(url, json=gemini_payload)
+        if response.status_code != 200:
+            logger.warning(f"Gemini API returned HTTP {response.status_code}: {response.text[:200]}")
+            raise RuntimeError(f"Gemini HTTP {response.status_code}")
+
+        data = response.json()
+        raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = json.loads(raw_text)
+        results = parsed.get("results", []) if isinstance(parsed, dict) else parsed
+        return _apply_model_predictions(batch, results, f"Gemini ({model})")
+
+
+async def classify_batch_with_openai(
+    batch: List[Dict[str, Any]],
+    few_shot_text: str = "",
+) -> List[Dict[str, Any]]:
+    """Calls OpenAI API for cloud classification."""
+    api_key = config.OPENAI_API_KEY
+    model = config.OPENAI_MODEL
+    url = "https://api.openai.com/v1/chat/completions"
+
+    txns_payload = [
+        {
+            "id": str(idx),
+            "direction": t.get("direction", "debit"),
+            "amount": t.get("amount", 0.0),
+            "description": t.get("description_raw") or t.get("description_norm", "")
+        }
+        for idx, t in enumerate(batch)
+    ]
+
+    prompt_content = (
+        few_shot_text +
+        f"Classify each of the following transactions into {', '.join(ALLOWED_ELEMENTS)}.\n"
+        "Return strictly a JSON object with a 'results' key containing an array of objects conforming to the schema:\n"
+        "Each object must have: id (string), element (string), confidence (number 0.0 to 1.0), reason (string).\n"
+        "Transactions:\n" + json.dumps(txns_payload, indent=2)
+    )
+
+    openai_payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": prompt_content}
+        ],
+        "response_format": {"type": "json_object"},
+        "temperature": 0.0
+    }
+
+    headers = {"Authorization": f"Bearer {api_key}"}
+
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        response = await client.post(url, json=openai_payload, headers=headers)
+        if response.status_code != 200:
+            logger.warning(f"OpenAI API returned HTTP {response.status_code}: {response.text[:200]}")
+            raise RuntimeError(f"OpenAI HTTP {response.status_code}")
+
+        data = response.json()
+        raw_text = data["choices"][0]["message"]["content"]
+        parsed = json.loads(raw_text)
+        results = parsed.get("results", []) if isinstance(parsed, dict) else parsed
+        return _apply_model_predictions(batch, results, f"OpenAI ({model})")
+
+
+async def classify_batch(
+    batch: List[Dict[str, Any]],
+    few_shot_text: str = "",
+    model_name: Optional[str] = None,
+    base_url: Optional[str] = None
+) -> List[Dict[str, Any]]:
+    """Dispatches batch to Gemini, OpenAI, or local Ollama based on configured API keys."""
+    if config.GEMINI_API_KEY:
+        try:
+            return await classify_batch_with_gemini(batch, few_shot_text)
+        except Exception as e:
+            logger.warning(f"Gemini classification failed ({e}), falling back...")
+    elif config.OPENAI_API_KEY:
+        try:
+            return await classify_batch_with_openai(batch, few_shot_text)
+        except Exception as e:
+            logger.warning(f"OpenAI classification failed ({e}), falling back...")
+
+    # Default: local Ollama
+    return await classify_batch_with_ollama(
+        batch=batch,
+        few_shot_text=few_shot_text,
+        model_name=model_name,
+        base_url=base_url
+    )
 
 
 def _fallback_all(batch: List[Dict[str, Any]], reason: str) -> List[Dict[str, Any]]:
@@ -250,7 +385,7 @@ async def classify_unmatched_transactions(
 
         try:
             few_shot = await get_few_shot_examples(db, batch=chunk)
-            res = await classify_batch_with_ollama(
+            res = await classify_batch(
                 batch=chunk,
                 few_shot_text=few_shot,
                 model_name=model_name

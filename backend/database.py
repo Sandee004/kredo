@@ -16,6 +16,12 @@ DATABASE_URL = os.getenv(
     f"sqlite+aiosqlite:///{BACKEND_DIR / 'project.db'}"
 )
 
+# Normalize PostgreSQL driver for SQLAlchemy async engine
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+asyncpg://", 1)
+elif DATABASE_URL.startswith("postgresql://") and not DATABASE_URL.startswith("postgresql+asyncpg://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
+
 # SQLite requires check_same_thread=False for async/multithreaded access
 connect_args = {}
 if "sqlite" in DATABASE_URL:

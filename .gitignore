@@ -18,5 +18,9 @@ guide.md
 *.db
 *.sqlite3
 
-docker-compose.yml
+eval/reports/
 .DS_Store
+agents
+hooks
+skills
+PRODUCT.md

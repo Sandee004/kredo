@@ -123,3 +123,5 @@ def write_datasets(output_dir: str = "eval/data"):
 
 if __name__ == "__main__":
     write_datasets()
+
+# To run: python eval/generate_dataset.py

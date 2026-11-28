@@ -2,7 +2,7 @@ import hashlib
 import json
 import os
 from datetime import datetime
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 
 def generate_report(
@@ -10,13 +10,15 @@ def generate_report(
     dataset_path: str,
     metrics: Dict[str, Any],
     results: List[Dict[str, Any]],
-    output_dir: str = "eval/reports",
+    output_dir: Optional[str] = "eval/reports",
 ) -> str:
     """
     P5.5: Generates Markdown evaluation report and per-row JSON artifact.
     Records model metadata, hashes, coverage, auto-accept error rate,
     macro-F1, confusion matrix, and failure analysis.
     """
+    if not output_dir:
+        return ""
     os.makedirs(output_dir, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     config_id = config.get("id", "E")

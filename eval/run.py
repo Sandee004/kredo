@@ -288,3 +288,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     run_eval(args.config, args.dataset, warm=args.warm, output_dir=args.output_dir)
+
+# To run:
+# python eval/run.py --config eval/configs/E.yaml --dataset eval/data/dev.jsonl
+# With human feedback replay:
+# python eval/run.py --config eval/configs/E.yaml --dataset eval/data/dev.jsonl --warm

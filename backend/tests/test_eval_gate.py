@@ -17,9 +17,8 @@ def test_p5_8_ci_eval_gate():
     """
     config_path = str(BASE_DIR / "eval" / "configs" / "E.yaml")
     dataset_path = str(BASE_DIR / "eval" / "data" / "dev.jsonl")
-    reports_dir = str(BASE_DIR / "eval" / "reports")
 
-    metrics, _ = run_eval(config_path, dataset_path, warm=False, output_dir=reports_dir)
+    metrics, _ = run_eval(config_path, dataset_path, warm=False, output_dir=None)
 
     # 1. Primary Safety Gate: Auto-accept error rate must stay < 2.0%
     assert metrics["auto_accept_error_rate"] <= 2.0, (
@@ -37,3 +36,6 @@ def test_p5_8_ci_eval_gate():
     assert metrics["macro_f1"] >= 80.0, (
         f"CI Gate Failed: macro_f1 is {metrics['macro_f1']}%, below acceptable floor of 80.0%."
     )
+
+# To run this gate test:
+# pytest backend/tests/test_eval_gate.py -v
