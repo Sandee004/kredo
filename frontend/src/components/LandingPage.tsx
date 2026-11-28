@@ -8,6 +8,7 @@ import {
   Scale,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { KredoLogo } from './KredoLogo';
 import { ELEMENT_BADGE } from '../data/mockData';
 import type { FinancialElement } from '../types';
 
@@ -76,11 +77,9 @@ export const LandingPage: React.FC = () => {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 font-bold text-sm text-white shadow-sm">
-              LB
-            </span>
+            <KredoLogo className="h-8 w-8" />
             <span className="text-base font-bold tracking-tight text-slate-900">
-              LedgerBridge
+              Kredo
             </span>
           </div>
 
@@ -130,7 +129,7 @@ export const LandingPage: React.FC = () => {
             </h1>
 
             <p className="max-w-lg text-sm text-slate-600 leading-relaxed">
-              Eliminate hours of manual reconciliation. LedgerBridge automatically ingests bank PDF
+              Eliminate hours of manual reconciliation. Kredo automatically ingests bank PDF
               and Excel statements, verifies row arithmetic, and organizes transactions into
               Assets, Liabilities, Income, Expenses, and Capital.
             </p>
@@ -300,7 +299,7 @@ export const LandingPage: React.FC = () => {
 
       {/* Footer */}
       <footer className="mt-auto border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400">
-        <p>LedgerBridge · Financial Bank Statement Reconciler</p>
+        <p>Kredo · Autonomous Financial Statement Reconciler</p>
       </footer>
     </div>
   );

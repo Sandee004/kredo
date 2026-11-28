@@ -39,7 +39,7 @@ async function handleBackendExport(
 
     const blob = await res.blob();
     const disposition = res.headers.get('content-disposition');
-    let filename = `ledgerbridge_export.${format}`;
+    let filename = `kredo_export.${format}`;
     if (disposition && disposition.includes('filename=')) {
       const match = disposition.match(/filename="?([^"]+)"?/);
       if (match && match[1]) {

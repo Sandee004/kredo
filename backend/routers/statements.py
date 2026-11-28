@@ -24,7 +24,7 @@ async def process_statement_bytes(content: bytes, filename: str, db: AsyncSessio
     if ext not in supported_exts:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported file format '{ext}'. LedgerBridge supports: {', '.join(supported_exts)}.",
+            detail=f"Unsupported file format '{ext}'. Kredo supports: {', '.join(supported_exts)}.",
         )
 
     # 0. Check if this exact file content was already uploaded with transactions

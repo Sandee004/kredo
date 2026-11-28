@@ -1,11 +1,11 @@
-# LedgerBridge
+# Kredo
 
 > **The Privacy-First, Local AI Pre-Accounting Engine for Bank Statements**  
 > Parse messy Nigerian bank statement PDFs and Excel sheets, verify the arithmetic, and auto-classify transactions across your Chart of Accounts—exporting clean, pre-categorized files ready for instant 1-click import into **Zoho Books**, **QuickBooks**, or **Xero**.
 
 ---
 
-## 💡 Why LedgerBridge? (The Problem It Solves)
+## 💡 Why Kredo? (The Problem It Solves)
 
 If you have ever clicked **"Import Statement"** inside accounting software like Zoho Books, QuickBooks, or Xero, you probably noticed a frustrating reality:
 
@@ -18,8 +18,8 @@ If you have ever clicked **"Import Statement"** inside accounting software like 
 4. **Data Privacy & Compliance**:  
    Bank statements contain sensitive financial records, account numbers, and counterparty identities. Uploading raw statement text to third-party cloud AI APIs (like OpenAI or Anthropic) raises major data confidentiality, NDA, and regulatory compliance (NDPR/GDPR) concerns.
 
-### The LedgerBridge Solution
-LedgerBridge acts as a **smart pre-accounting intelligence layer**:
+### The Kredo Solution
+Kredo acts as a **smart pre-accounting intelligence layer**:
 - 📥 **Drag-and-drop** digital bank PDFs (Access Bank supported out-of-the-box), Excel sheets (.xlsx), or CSVs.
 - 📐 **Verifies running balance math** row-by-row (`Opening + Credits - Debits == Closing`), flagging the exact line if a bank statement is incomplete.
 - ⚡ **2-Tier Hybrid Classification**:
@@ -34,7 +34,7 @@ LedgerBridge acts as a **smart pre-accounting intelligence layer**:
 
 ## 📊 Evaluation & Benchmark Results
 
-LedgerBridge includes a built-in evaluation harness (`eval/run.py`) measuring accuracy, safety, and throughput against synthetic and hand-labeled benchmark statements (`eval/data/`):
+Kredo includes a built-in evaluation harness (`eval/run.py`) measuring accuracy, safety, and throughput against synthetic and hand-labeled benchmark statements (`eval/data/`):
 
 | Configuration | Tier 1 (Rules) | Tier 2 (LLM) | Needs Review | Auto-Accept Error Rate | Macro-F1 | Throughput |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -45,7 +45,7 @@ LedgerBridge includes a built-in evaluation harness (`eval/run.py`) measuring ac
 | **E: Full System (Validators + Threshold)** | 72.1% | 18.6% | 9.3% | **0.0%** | 85.2% | ~34,000 rows/s |
 
 > [!NOTE]
-> **Safety First**: The primary objective of LedgerBridge is minimizing **Auto-Accept Error Rate** (preventing wrong categories from silently entering the general ledger). Config E achieves **0.0% false accepts** by routing borderline rows and guardrail violations to the human Review Queue.
+> **Safety First**: The primary objective of Kredo is minimizing **Auto-Accept Error Rate** (preventing wrong categories from silently entering the general ledger). Config E achieves **0.0% false accepts** by routing borderline rows and guardrail violations to the human Review Queue.
 
 ---
 
@@ -58,13 +58,13 @@ LedgerBridge includes a built-in evaluation harness (`eval/run.py`) measuring ac
 - **Single-Narration Splitting**: Own-account transfers between company accounts and loan debt servicing (principal repayment vs. interest expense) appear as single debit lines on statements and cannot be split without supplementary amortization schedules.
 
 ### Accounting Scope
-- **Cash-Basis Cash Movement**: A bank statement records solely the cash movement side of financial transactions. LedgerBridge prepares and classifies cash entries for your general ledger; full accrual accounting, deferred revenue recognition, and invoice-matching require cross-referencing your ERP or billing records.
+- **Cash-Basis Cash Movement**: A bank statement records solely the cash movement side of financial transactions. Kredo prepares and classifies cash entries for your general ledger; full accrual accounting, deferred revenue recognition, and invoice-matching require cross-referencing your ERP or billing records.
 
 ---
 
 ## 🏛️ Financial Framework & Categories
 
-LedgerBridge organizes transactions across the **5 Core Accounting Elements** and **8 Standard Operating Categories**:
+Kredo organizes transactions across the **5 Core Accounting Elements** and **8 Standard Operating Categories**:
 
 1. **Assets**: Equipment, machinery, computing hardware $\ge$ ₦500k capitalization threshold.
 2. **Liabilities**: Loan principal repayments, credit facility settlements.
@@ -79,7 +79,7 @@ LedgerBridge organizes transactions across the **5 Core Accounting Elements** an
 
 ## 🚀 Exporting and Importing into Accounting Software
 
-LedgerBridge generates pre-categorized exports ready for import into **Zoho Books**, **QuickBooks**, **Xero**, or custom financial spreadsheets. *Note: Column mapping may be required depending on your accounting software configuration and chart of accounts.*
+Kredo generates pre-categorized exports ready for import into **Zoho Books**, **QuickBooks**, **Xero**, or custom financial spreadsheets. *Note: Column mapping may be required depending on your accounting software configuration and chart of accounts.*
 
 ### Supported Export Formats & Exact Columns
 

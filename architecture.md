@@ -1,4 +1,4 @@
-# LedgerBridge: System Architecture & Local AI Engineering Blueprint
+# Kredo: System Architecture & Local AI Engineering Blueprint
 
 > **A Technical Deep-Dive into Building a Privacy-Preserving, Local Small Language Model (SLM) Financial Engine**  
 > *Authoritative technical documentation detailing the multi-tier classification funnel, constrained decoding, dynamic in-context learning, and deterministic guardrail architecture.*
@@ -14,13 +14,13 @@ When processing sensitive financial data like corporate bank statements, relying
 3. **Cloud Latency & Outage Vulnerability**: Financial workflows require reliable, offline-capable desktop execution without depending on external network stability or rate limits.
 
 ### The Small Language Model (SLM) Solution
-LedgerBridge demonstrates that a **quantized Small Language Model** (e.g. `qwen2.5-coder:1.5b` or `qwen2.5:3b`) running **100% locally via Ollama**, when combined with a **deterministic pre-filter**, **schema-constrained JSON decoding**, and **accounting guardrails**, achieves **0.0% auto-accept errors** on benchmark evaluation with zero cloud API costs and absolute data sovereignty.
+Kredo demonstrates that a **quantized Small Language Model** (e.g. `qwen2.5-coder:1.5b` or `qwen2.5:3b`) running **100% locally via Ollama**, when combined with a **deterministic pre-filter**, **schema-constrained JSON decoding**, and **accounting guardrails**, achieves **0.0% auto-accept errors** on benchmark evaluation with zero cloud API costs and absolute data sovereignty.
 
 ---
 
 ## 2. End-to-End System Pipeline
 
-The LedgerBridge pipeline is structured as an asynchronous, multi-stage processing funnel that isolates parsing, mathematical verification, deterministic rules, local inference, and human feedback:
+The Kredo pipeline is structured as an asynchronous, multi-stage processing funnel that isolates parsing, mathematical verification, deterministic rules, local inference, and human feedback:
 
 ```mermaid
 flowchart TD
@@ -56,7 +56,7 @@ flowchart TD
 
 ## 3. The 2-Tier Hybrid Classification Funnel
 
-Rather than naively passing every transaction to the LLM (which is slow and resource-wasteful), LedgerBridge implements a **two-tier funnel** that reserves generative inference only for genuinely ambiguous transactions.
+Rather than naively passing every transaction to the LLM (which is slow and resource-wasteful), Kredo implements a **two-tier funnel** that reserves generative inference only for genuinely ambiguous transactions.
 
 ### Tier 1: Deterministic Rule Engine & Memory (0ms, 0% AI Compute)
 - **Mechanism**: Word-boundary regex matching with strict directional enforcement (`direction: debit | credit | any`).
@@ -132,7 +132,7 @@ Transactions are chunked into batches of **6 rows** (`BATCH_SIZE = 6`). Mini-bat
 
 ## 4. Deterministic Accounting Guardrails (Validator Layer)
 
-Small language models can occasionally make accounting classification errors. LedgerBridge implements **deterministic post-inference guardrails** (`backend/pipeline/orchestrator.py:validate_and_guard`) that act as a strict sanity filter before any transaction touches the database:
+Small language models can occasionally make accounting classification errors. Kredo implements **deterministic post-inference guardrails** (`backend/pipeline/orchestrator.py:validate_and_guard`) that act as a strict sanity filter before any transaction touches the database:
 
 ```python
 def validate_and_guard(txn: Dict[str, Any]) -> None:
@@ -163,7 +163,7 @@ If any guardrail is violated, the transaction is **demoted to `needs_review`** a
 
 ## 5. Fault Tolerance & Graceful Degradation
 
-If the local Ollama daemon is offline, times out, or encounters an Out-Of-Memory (OOM) error, LedgerBridge **never crashes**:
+If the local Ollama daemon is offline, times out, or encounters an Out-Of-Memory (OOM) error, Kredo **never crashes**:
 
 ```python
 except Exception as e:
@@ -190,7 +190,7 @@ Located in `backend/parser/` (`pdf_parser.py` and `excel_parser.py`), the verifi
 $$\text{Previous Balance} + \text{Credit} - \text{Debit} == \text{Current Balance}$$
 $$\text{Opening Balance} + \sum \text{Credits} - \sum \text{Debits} == \text{Closing Balance}$$
 
-If a single row was omitted by a faulty bank scan or corrupted spreadsheet, LedgerBridge records the exact breaking row index and error delta, notifying the user before ingestion.
+If a single row was omitted by a faulty bank scan or corrupted spreadsheet, Kredo records the exact breaking row index and error delta, notifying the user before ingestion.
 
 ### SHA-256 Deduplication
 To allow users to upload overlapping monthly statements without creating duplicate entries:

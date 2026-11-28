@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { KredoLogo } from './KredoLogo';
 import type { BackendStatement, WorkspacePage } from '../types';
 
 interface SidebarProps {
@@ -66,15 +67,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Link
             to="/"
             className="flex items-center gap-2.5 hover:opacity-85 transition-opacity"
-            title="Go to LedgerBridge Home"
+            title="Go to Kredo Home"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 font-bold text-white shadow-xs shrink-0">
-              LB
-            </div>
+            <KredoLogo className="h-8 w-8" />
             {!collapsed && (
               <div>
                 <h1 className="text-sm font-bold tracking-tight text-slate-900 leading-none">
-                  LedgerBridge
+                  Kredo
                 </h1>
                 <p className="mt-1 text-[11px] text-slate-500 font-medium">Reconciler</p>
               </div>

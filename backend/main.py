@@ -26,8 +26,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="API",
-    description="",
+    title="Kredo API",
+    description="Autonomous Financial Statement Reconciler & Pre-Accounting Intelligence API",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, Lock, RefreshCw } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PasswordInput } from './PasswordInput';
+import { KredoLogo } from './KredoLogo';
 
 const BASE_URL =
   import.meta.env.VITE_API_BASE_URL !== undefined
@@ -69,21 +70,19 @@ export const AuthView: React.FC<AuthViewProps> = ({ initialMode = 'login' }) => 
         >
           <ArrowLeft className="h-4 w-4" /> Back to overview
         </Link>
-        <span className="text-xs font-semibold text-slate-400">LedgerBridge Reconciler</span>
+        <span className="text-xs font-semibold text-slate-400">Kredo Reconciler</span>
       </header>
 
       {/* Main Form Card */}
       <div className="flex flex-1 items-center justify-center px-6 py-16">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 font-bold text-sm text-white shadow-xs">
-              LB
-            </span>
+            <KredoLogo className="h-9 w-9" />
             <Lock className="h-4 w-4 text-slate-400" />
           </div>
 
           <h1 className="mt-5 text-xl font-bold tracking-tight text-slate-900">
-            {mode === 'login' ? 'Sign in to LedgerBridge' : 'Set up your company workspace'}
+            {mode === 'login' ? 'Sign in to Kredo' : 'Set up your company workspace'}
           </h1>
           <p className="mt-1 text-xs text-slate-500 leading-relaxed">
             {mode === 'login'

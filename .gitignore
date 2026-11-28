@@ -19,3 +19,4 @@ guide.md
 *.sqlite3
 
 docker-compose.yml
+.DS_Store
